@@ -1,4 +1,8 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
+from app.database import Base, engine, get_db
+from app.models import Task
+from app.schemas import TaskCreate, TaskOut, TaskUpdate
 
 app = FastAPI(
     title="Task API",
@@ -6,6 +10,48 @@ app = FastAPI(
     version="0.1.0"
 )
 
+Base.metadata.create_all(bind=engine)
+
 @app.get("/")
 def root():
     return {"message": "Hello, Fas API service!!!"}
+
+@app.get("/tasks")
+def list_tasks(db: Session = Depends(get_db)):
+    return db.query(Task).all()
+
+@app.get("/tasks/{task_id}")
+def get_task_by_id(task_id: int, db: Session = Depends(get_db)):
+    task = db.get(Task, task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail="Задача не найдена")
+    return task
+
+@app.post("/tasks", status_code=201)
+def create_task(payload: TaskCreate, db: Session = Depends(get_db)):
+    task = Task(**payload.model_dump())
+    db.add(task)
+    db.commit()
+    db.refresh(task)
+    return task
+
+@app.patch("/tasks/{task_id}", response_model=TaskOut)
+def update_task(task_id: int, patch: TaskUpdate, db: Session = Depends(get_db)):
+    task = db.get(Task, task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail="Задача не найдена")
+
+    updates = patch.model_dump(exclude_unset=True)
+    for field, value in updates.items():
+        setattr(task, field, value)
+
+    db.commit()
+    db.refresh(task)
+    return task
+
+@app.delete("/tasks/{task_id}")
+def delete_task(task_id: int, db: Session = Depends(get_db)):
+    task = get_task_by_id(task_id, db)
+    db.delete(task)
+    db.commit()
+    return db.query(Task).all()
