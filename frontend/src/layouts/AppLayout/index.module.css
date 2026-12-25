@@ -1,0 +1,44 @@
+.app {
+    font-family: 'Courier New', Courier, monospace;
+}
+
+.header {
+    font-size: large;
+    font-weight: 500;
+}
+
+.headerContent {
+
+}
+
+.brand {
+
+}
+
+.logo {
+    height: 100px;
+    width: 100px;
+}
+
+.title {
+    color: aquamarine;
+}
+
+.subtitle {
+    opacity: 0.8;
+}
+
+.actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.main {
+
+}
+
+.container {
+
+}

@@ -1,14 +1,11 @@
-import './App.css'
+import { TasksPage } from "./pages/TaskPage"
 
 function App() {
   return (
     <>
       <section id="center">
-        ЗДРАВСТВУЙТЕ!
+        <TasksPage />
       </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
     </>
   )
 }
